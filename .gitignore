@@ -45,7 +45,3 @@ next-env.d.ts
 *.pdf
 *.PDF
 !.env.example
-.vercel
-
-.vercel
-.env*
