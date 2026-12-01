@@ -43,7 +43,7 @@ export class MockMerchantService implements IMerchantService {
 
   public async getSettlementSummary(
     tillNumber: string,
-    month: string = "November 2026"
+    month: string = "2026-11"
   ): Promise<SettlementSummary> {
     const state = mockStorage.getState();
     const existing = state.settlements.find(

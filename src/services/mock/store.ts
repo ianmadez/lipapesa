@@ -185,7 +185,7 @@ export const DEFAULT_INITIAL_STATE: LipaPesaState = {
   settlements: [
     {
       id: "stl_2026_10",
-      cycleMonth: "October 2026",
+      cycleMonth: "2026-10",
       tillNumber: "TILL-882109",
       businessName: "Swahili Apparel Co.",
       grossCollectionsTzs: 28400000,
@@ -199,7 +199,7 @@ export const DEFAULT_INITIAL_STATE: LipaPesaState = {
     },
     {
       id: "stl_2026_11",
-      cycleMonth: "November 2026",
+      cycleMonth: "2026-11",
       tillNumber: "TILL-882109",
       businessName: "Swahili Apparel Co.",
       grossCollectionsTzs: 14250000,
@@ -213,7 +213,7 @@ export const DEFAULT_INITIAL_STATE: LipaPesaState = {
     },
     {
       id: "stl_2026_11_dsa",
-      cycleMonth: "November 2026",
+      cycleMonth: "2026-11",
       tillNumber: "TILL-440912",
       businessName: "Dar es Salaam Academy",
       grossCollectionsTzs: 48500000,

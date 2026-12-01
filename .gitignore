@@ -44,3 +44,5 @@ next-env.d.ts
 *.pptx
 *.pdf
 *.PDF
+!.env.example
+.vercel

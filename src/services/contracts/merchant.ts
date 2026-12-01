@@ -17,6 +17,7 @@ export interface IMerchantService {
   getTill(tillNumber: string): Promise<MerchantTill | null>;
   getAllTills(): Promise<MerchantTill[]>;
   calculateMdr(grossAmountTzs: number, mdrRatePercent?: number): MdrCalculation;
+  /** `month` is `YYYY-MM` (Dar es Salaam calendar). Defaults to the current month. */
   getSettlementSummary(tillNumber: string, month?: string): Promise<SettlementSummary>;
   getSettlementHistory(tillNumber: string): Promise<SettlementSummary[]>;
   createCheckoutLink(tillNumber: string, amountTzs: number, reference: string): Promise<string>;

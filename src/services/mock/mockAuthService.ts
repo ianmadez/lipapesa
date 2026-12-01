@@ -113,6 +113,18 @@ export class MockAuthService implements IAuthService {
     }));
   }
 
+  public async refreshSession(): Promise<UserSession | null> {
+    return mockStorage.getState().session;
+  }
+
+  public onSessionChange(callback: (session: UserSession | null) => void): () => void {
+    return mockStorage.subscribe((state) => callback(state.session));
+  }
+
+  public async isDemoRoleSwitchEnabled(): Promise<boolean> {
+    return true;
+  }
+
   public async switchDemoRole(role: UserRole, vertical?: MerchantVertical): Promise<UserSession> {
     let session: UserSession;
 

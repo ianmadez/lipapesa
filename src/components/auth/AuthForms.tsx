@@ -4,49 +4,17 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { BRAND_INFO } from "@/config/brand";
-import { mockAuthService, mockPaymentService } from "@/services/mock";
-import type { MerchantVertical, Transaction, UserRole } from "@/types/fintech";
-import { IconArrow, IconPhone, IconStore, IconTicket, IconShield, IconCheck } from "@/components/ui/icons";
+import { authService } from "@/services";
+import { AuthError } from "@/services/contracts/auth";
+import { AUTH_CONFIG, toE164 } from "@/config/auth";
+import type { MerchantVertical, UserRole } from "@/types/fintech";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { IconArrow, IconPhone, IconStore, IconTicket, IconShield } from "@/components/ui/icons";
 import { Logo, LogoMark } from "@/components/ui/Brand";
 
 const input =
   "w-full h-11 px-3.5 rounded-lg border border-border-subtle bg-white text-[16px] sm:text-[14px] text-brand-navy focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20";
 const label = "block text-[12px] font-medium text-text-secondary mb-1";
-
-/** Recent ledger entries, read from the mock payment service (no hardcoded rows). */
-const LedgerCard: React.FC = () => {
-  const t = useLanguage().dict.landing;
-  const [rows, setRows] = useState<Transaction[]>([]);
-  useEffect(() => {
-    mockPaymentService.getTransactions({ limit: 3 }).then(setRows);
-  }, []);
-  if (!rows.length) return null;
-  return (
-    <div className="w-full max-w-sm rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-4">
-      <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white/60">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" /> {t.recentLabel}
-      </p>
-      <ul className="mt-3 space-y-2.5">
-        {rows.map((r) => {
-          const rail = BRAND_INFO.supportedRails.find((x) => x.id === r.rail);
-          return (
-            <li key={r.id} className="flex items-center gap-3 text-[13px]">
-              <span className="h-7 w-7 rounded-full grid place-items-center bg-white/10 text-[#34D399] shrink-0">
-                <IconCheck size={14} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-white truncate">{rail?.name}</span>
-                <span className="block font-mono text-[10px] text-white/50 truncate">{r.reference}</span>
-              </span>
-              <span className="font-mono text-white">{r.grossAmountTzs.toLocaleString("en-US")}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-};
 
 /**
  * Viewport-locked layout (h-dvh, no page scroll).
@@ -62,7 +30,6 @@ const AuthLayout: React.FC<{ title: string; sub: string; children: React.ReactNo
         </Link>
         <div className="flex flex-col items-center justify-center gap-8 min-h-0">
           <LogoMark size={190} className="text-brand-cyan drop-shadow-[0_30px_40px_rgba(0,0,0,0.35)]" />
-          <LedgerCard />
         </div>
         <div>
           <p className="font-heading font-extrabold text-4xl xl:text-5xl leading-[1]">
@@ -114,14 +81,14 @@ const PinInput: React.FC<{ id: string; value: string; onChange: (v: string) => v
       type="password"
       inputMode="numeric"
       autoComplete={autoComplete}
-      pattern="\d{4}"
-      minLength={4}
-      maxLength={4}
+      pattern={`[0-9]{${AUTH_CONFIG.pinLength}}`}
+      minLength={AUTH_CONFIG.pinLength}
+      maxLength={AUTH_CONFIG.pinLength}
       required
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
       className={`${input} font-mono tracking-[0.5em]`}
-      placeholder="••••"
+      placeholder={"•".repeat(AUTH_CONFIG.pinLength)}
     />
   </div>
 );
@@ -147,26 +114,47 @@ const Submit: React.FC<{ busy: boolean; text: string }> = ({ busy, text }) => (
   </button>
 );
 
-const toE164 = (p: string) => `+255${p.replace(/\D/g, "").replace(/^0/, "")}`;
+/** AuthError code -> translated message. */
+const authMessage = (err: unknown, a: Dictionary["app"]["auth"]): string => {
+  if (err instanceof AuthError) {
+    if (err.code === "INVALID_CREDENTIALS") return a.errInvalid;
+    if (err.code === "PHONE_TAKEN") return a.errTaken;
+    if (err.code === "WEAK_PIN") return a.errPin;
+    if (err.code === "NOT_CONFIGURED") return a.errConfig;
+  }
+  return a.errGeneric;
+};
+
+/** Signed-in visitors skip the auth forms. */
+const useRedirectIfSignedIn = () => {
+  const router = useRouter();
+  useEffect(() => {
+    authService.getCurrentSession().then((s) => s && router.replace("/portal")).catch(() => {});
+  }, [router]);
+};
 
 export const LoginForm: React.FC = () => {
   const { dict } = useLanguage();
   const a = dict.auth;
+  const e = dict.app.auth;
   const router = useRouter();
+  useRedirectIfSignedIn();
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const e164 = toE164(phone);
+    if (!AUTH_CONFIG.phonePattern.test(e164)) return setError(e.errPhone);
     setBusy(true);
     setError("");
     try {
-      await mockAuthService.login({ phone: toE164(phone), pin });
+      await authService.login({ phone: e164, pin });
       router.push("/portal");
-    } catch {
-      setError(dict.common.failed);
+    } catch (err) {
+      setError(authMessage(err, e));
       setBusy(false);
     }
   };
@@ -179,7 +167,7 @@ export const LoginForm: React.FC = () => {
     >
       <form onSubmit={submit} className="space-y-4">
         <PhoneField id="phone" value={phone} onChange={setPhone} text={a.phoneLabel} />
-        <PinInput id="pin" value={pin} onChange={setPin} text={a.pinLabel} autoComplete="current-password" />
+        <PinInput id="pin" value={pin} onChange={setPin} text={e.pinLabel} autoComplete="current-password" />
         {error && <p role="alert" className="text-[13px] text-status-error">{error}</p>}
         <Submit busy={busy} text={a.submitLogin} />
       </form>
@@ -190,8 +178,10 @@ export const LoginForm: React.FC = () => {
 export const SignupForm: React.FC = () => {
   const { dict } = useLanguage();
   const a = dict.auth;
+  const e = dict.app.auth;
   const t = dict.landing;
   const router = useRouter();
+  useRedirectIfSignedIn();
   const [role, setRole] = useState<UserRole>("CONSUMER");
   const [vertical, setVertical] = useState<MerchantVertical>("ECOMMERCE");
   // Preselect the role from `/signup?role=...` links on the marketing pages (ADR-013).
@@ -200,8 +190,9 @@ export const SignupForm: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL is only readable after hydration on a static export
     if (r === "CONSUMER" || r === "WAKALA" || r === "MERCHANT") setRole(r);
   }, []);
-  const [form, setForm] = useState({ fullName: "", phone: "", pin: "", businessName: "", tinNumber: "" });
+  const [form, setForm] = useState({ fullName: "", phone: "", pin: "", pin2: "", businessName: "", tinNumber: "", nidaNumber: "", agentLocation: "" });
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const roles = [
@@ -210,18 +201,29 @@ export const SignupForm: React.FC = () => {
     { id: "MERCHANT" as const, Icon: IconStore, short: t.roleMerchant, desc: a.merchantRoleDesc },
   ];
   const merchant = role === "MERCHANT";
+  const wakala = role === "WAKALA";
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const phone = toE164(form.phone);
+    if (!AUTH_CONFIG.phonePattern.test(phone)) return setError(e.errPhone);
+    if (form.pin !== form.pin2) return setError(e.pinMismatch);
     setBusy(true);
-    await mockAuthService.signup({
-      role,
-      fullName: form.fullName,
-      phone: toE164(form.phone),
-      pin: form.pin,
-      ...(merchant && { businessName: form.businessName, vertical, tinNumber: form.tinNumber }),
-    });
-    router.push("/portal");
+    setError("");
+    try {
+      await authService.signup({
+        role,
+        fullName: form.fullName,
+        phone,
+        pin: form.pin,
+        ...(merchant && { businessName: form.businessName, vertical, tinNumber: form.tinNumber }),
+        ...(wakala && { businessName: form.businessName, nidaNumber: form.nidaNumber, agentLocation: form.agentLocation }),
+      });
+      router.push("/portal");
+    } catch (err) {
+      setError(authMessage(err, e));
+      setBusy(false);
+    }
   };
 
   return (
@@ -253,37 +255,55 @@ export const SignupForm: React.FC = () => {
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="fullName" className={label}>{a.fullNameLabel}</label>
-            <input id="fullName" required autoComplete="name" value={form.fullName} onChange={(e) => set("fullName")(e.target.value)} className={input} />
+            <input id="fullName" required minLength={2} autoComplete="name" value={form.fullName} onChange={(ev) => set("fullName")(ev.target.value)} className={input} />
           </div>
           <PhoneField id="sphone" value={form.phone} onChange={set("phone")} text={a.phoneLabel} />
         </div>
 
-        {merchant && (
+        {(merchant || wakala) && (
           <div className="grid grid-cols-[1.4fr_1fr] gap-3">
             <div>
               <label htmlFor="biz" className={label}>{a.businessNameLabel}</label>
-              <input id="biz" required value={form.businessName} onChange={(e) => set("businessName")(e.target.value)} className={input} />
+              <input id="biz" required={merchant} minLength={2} value={form.businessName} onChange={(ev) => set("businessName")(ev.target.value)} className={input} />
             </div>
-            <div>
-              <label htmlFor="tin" className={label}>{a.tinNumberLabel}</label>
-              <input id="tin" value={form.tinNumber} onChange={(e) => set("tinNumber")(e.target.value)} className={`${input} font-mono`} />
-            </div>
+            {merchant ? (
+              <div>
+                <label htmlFor="tin" className={label}>{a.tinNumberLabel}</label>
+                <input id="tin" value={form.tinNumber} onChange={(ev) => set("tinNumber")(ev.target.value)} className={`${input} font-mono`} />
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="nida" className={label}>{e.nidaLabel}</label>
+                <input id="nida" required inputMode="numeric" value={form.nidaNumber} onChange={(ev) => set("nidaNumber")(ev.target.value)} className={`${input} font-mono`} />
+              </div>
+            )}
           </div>
         )}
 
-        <div className={`grid gap-3 ${merchant ? "sm:grid-cols-2" : ""}`}>
-          {merchant && (
-            <div>
-              <label htmlFor="vertical" className={label}>{a.verticalLabel}</label>
-              <select id="vertical" value={vertical} onChange={(e) => setVertical(e.target.value as MerchantVertical)} className={input}>
-                <option value="ECOMMERCE">{a.verticalEcommerce}</option>
-                <option value="SCHOOL_EDUPAY">{a.verticalSchool}</option>
-              </select>
-            </div>
-          )}
-          <PinInput id="spin" value={form.pin} onChange={set("pin")} text={a.pinLabel} autoComplete="new-password" />
-        </div>
+        {wakala && (
+          <div>
+            <label htmlFor="loc" className={label}>{e.locationLabel}</label>
+            <input id="loc" required value={form.agentLocation} placeholder={e.locationPlaceholder} onChange={(ev) => set("agentLocation")(ev.target.value)} className={input} />
+          </div>
+        )}
 
+        {merchant && (
+          <div>
+            <label htmlFor="vertical" className={label}>{a.verticalLabel}</label>
+            <select id="vertical" value={vertical} onChange={(ev) => setVertical(ev.target.value as MerchantVertical)} className={input}>
+              <option value="ECOMMERCE">{a.verticalEcommerce}</option>
+              <option value="SCHOOL_EDUPAY">{a.verticalSchool}</option>
+            </select>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <PinInput id="spin" value={form.pin} onChange={set("pin")} text={e.pinLabel} autoComplete="new-password" />
+          <PinInput id="spin2" value={form.pin2} onChange={set("pin2")} text={e.pinConfirmLabel} autoComplete="new-password" />
+        </div>
+        <p className="-mt-1 text-[12px] text-text-muted">{e.pinHint}</p>
+
+        {error && <p role="alert" className="text-[13px] text-status-error">{error}</p>}
         <Submit busy={busy} text={a.submitSignup} />
       </form>
     </AuthLayout>

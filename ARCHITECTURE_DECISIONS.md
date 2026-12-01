@@ -132,3 +132,33 @@ Add the four pages that LIPATECH leadership requested in the top navigation. Sho
 
 - **Pass Criteria:** `npm run build` exports `/products/`, `/services/`, `/company/`, `/clients/` and `/about/` as static pages. The `EN` / `SW` toggle changes every heading, card, graphic label and image alt text.
 - **Failure Mode:** If a key is missing in `marketingPagesSw`, TypeScript fails the build because the SW object has the type `typeof marketingPagesEn`.
+
+## ADR-014: Supabase Accounts, Ledger and Authenticated Portal (Phase 2)
+
+- **Status:** Accepted
+
+### 1. Purpose
+
+Replace the localStorage auth mock with real accounts and give each role a working portal on real data.
+
+### 2. Prerequisites & Inputs
+
+- Supabase project `rzkkterhhjgydwrgivbl`. Auth setting "Confirm email" is OFF.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
+- Migration `supabase/migrations/20261201000000_phase2_accounts_and_ledger.sql`.
+
+### 3. Decision
+
+1. Sign-in is phone + 6-digit PIN. There is no SMS provider yet, so `src/config/auth.ts` maps the phone to an internal login ID (`255XXXXXXXXX@phone.lipapesa.co.tz`). To add SMS OTP, change only `SupabaseAuthService`.
+2. A database trigger (`handle_new_user`) creates the profile and gives a Merchant a Till number or a Wakala an agent code.
+3. Clients only read their own rows (RLS). All writes go through `SECURITY DEFINER` RPCs: `rail_collect`, `rail_disburse`, `wakala_top_up_float`, `wakala_vend_vouchers`, `merchant_create_checkout`, `demo_switch_role`.
+4. Runtime switches live in `public.app_settings`, not in code: `rail_mode` (`sandbox` confirms at once, `live` records `PENDING` for a Phase 4 webhook), `default_mdr_percent`, `wakala_commission_percent`, `demo_role_switch`, `checkout_base_url`, `settlement_timezone`.
+5. Monthly MDR settlement is the `settlement_summaries` view (calendar month, Africa/Dar_es_Salaam). A month is `SETTLED` only when operations write a row to `settlement_payouts`.
+6. `src/services/index.ts` binds the contracts to the Supabase adapters (`src/services/supabase/`). The public landing simulator keeps the mock adapters. The footer demo role switcher is removed; the portal top bar has the server-gated switcher.
+7. The portal guard runs on the client (static export). RLS protects the data.
+8. No seed data. Test rows are deleted after verification.
+
+### 4. Verification & Expected Output
+
+- **Pass Criteria:** Sign up as each role; the Merchant gets `TILL-xxxxxx`, the Wakala gets `WK-xxxxx`. Payments show in the ledger. A direct `INSERT` into `transactions` with the publishable key fails with `42501`.
+- **Production cutover:** set `demo_role_switch` to `false` and `rail_mode` to `live` after the rail adapters exist.

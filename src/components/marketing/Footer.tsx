@@ -1,27 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Brand";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { BRAND_INFO } from "@/config/brand";
-import { DEMO_ROLE_PRESETS } from "@/config/navigation";
-import { mockAuthService, mockStorage } from "@/services/mock";
-import type { LipaPesaState, MerchantVertical, UserRole } from "@/types/fintech";
 import { IconMail, IconPin, IconPhone } from "@/components/ui/icons";
 
 export const Footer: React.FC = () => {
   const { language, dict } = useLanguage();
   const en = language === "en";
   const t = dict.landing;
-  const [state, setState] = useState<LipaPesaState>(() => mockStorage.getState());
-
-  useEffect(() => mockStorage.subscribe(setState), []);
-
-  const switchRole = async (role: UserRole, vertical?: MerchantVertical) => {
-    await mockAuthService.switchDemoRole(role, vertical);
-    setState(mockStorage.getState());
-  };
 
   const cols: { title: string; links: [string, string][] }[] = [
     {
@@ -85,29 +74,6 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Demo role switcher, kept for stakeholder walkthroughs */}
-        <div className="mt-14 py-5 border-y border-white/10 flex flex-col md:flex-row md:items-center gap-3 justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-white/40">{t.footerDemo}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {DEMO_ROLE_PRESETS.map((p) => {
-              const vertical = "vertical" in p ? p.vertical : undefined;
-              const active = state.session?.role === p.role && (!vertical || state.session?.merchantVertical === vertical);
-              return (
-                <button
-                  key={p.labelEn}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => switchRole(p.role, vertical)}
-                  className={`h-8 px-3 rounded-md text-[12px] font-mono cursor-pointer transition-colors ${
-                    active ? "bg-brand-primary text-white" : "border border-white/15 hover:border-white/40"
-                  }`}
-                >
-                  {en ? p.labelEn : p.labelSw}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         <div className="mt-6 flex flex-col md:flex-row justify-between gap-3 text-[12px] text-white/40">
           <p>© {new Date().getFullYear()} {BRAND_INFO.legalName} · {BRAND_INFO.domain}</p>

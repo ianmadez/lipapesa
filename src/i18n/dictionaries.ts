@@ -5,6 +5,7 @@
  */
 
 import { marketingPagesEn, marketingPagesSw } from "./marketingPages";
+import { portalCopyEn, portalCopySw } from "./portalCopy";
 
 export type Language = "en" | "sw";
 
@@ -310,6 +311,7 @@ const rawDictionaries = {
       responseStatus: "HTTP 200 OK — Realistic Rail Simulation",
     },
     pages: marketingPagesEn,
+    app: portalCopyEn,
   },
   sw: {
     common: {
@@ -612,6 +614,7 @@ const rawDictionaries = {
       responseStatus: "HTTP 200 OK — Majaribio Halisi ya Mtandao",
     },
     pages: marketingPagesSw,
+    app: portalCopySw,
   },
 };
 

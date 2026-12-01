@@ -42,13 +42,13 @@ Transform `www.lipapesa.co.tz` from a static brochure site into a high-trust Tan
 - [x] All new copy in `src/i18n/marketingPages.ts` (EN + SW), merged into `dictionaries.ts` as `pages`.
 - *Spec refs:* [`ARCHITECTURE_DECISIONS.md`](./ARCHITECTURE_DECISIONS.md) (ADR-013)
 
-### Phase 2: Role-Based Sign Up (`/signup`, `/login`) & Authenticated Portal (`/portal`)
+### Phase 2: Role-Based Sign Up (`/signup`, `/login`) & Authenticated Portal (`/portal`) (Complete, ADR-014)
 
-- [ ] `/signup` & `/login`: Role-aware onboarding (**Consumer**, **LipaPesa Wakala / Chap Chap Agent**, **E-Commerce & School Merchant**) with simulated 2FA/eKYC & Till provisioning that routes directly into `/portal`
-- [ ] `/portal`: Authenticated sidebar workspace with live demo role-switcher (for stakeholder walkthroughs)
-- [ ] `/portal/pay`: Consumer Quick-Pay (Airtime, Virtual Vouchers, Fiber, Wi-Fi/MiFi, Utilities) + digital receipts
-- [ ] `/portal/wakala`: **LipaPesa Wakala / Chap Chap** wholesale voucher & airtime batch dispenser + float tracker
-- [ ] `/portal/merchant`: E-Commerce & Edu-Pay (School) Till/Billable Number collections + **5%-6% MDR monthly calendar settlement**
+- [x] `/signup` & `/login`: Role-aware onboarding (**Consumer**, **LipaPesa Wakala / Chap Chap Agent**, **E-Commerce & School Merchant**) with simulated 2FA/eKYC & Till provisioning that routes directly into `/portal`
+- [x] `/portal`: Authenticated sidebar workspace with live demo role-switcher (for stakeholder walkthroughs)
+- [x] `/portal/pay`: Consumer Quick-Pay (Airtime, Virtual Vouchers, Fiber, Wi-Fi/MiFi, Utilities) + digital receipts
+- [x] `/portal/wakala`: **LipaPesa Wakala / Chap Chap** wholesale voucher & airtime batch dispenser + float tracker
+- [x] `/portal/merchant`: E-Commerce & Edu-Pay (School) Till/Billable Number collections + **5%-6% MDR monthly calendar settlement**
 - *Spec refs:* [`docs/02-PRODUCT-REQUIREMENTS.md`](./docs/02-PRODUCT-REQUIREMENTS.md)
 
 ### Phase 3: Interactive Developer Portal Preview (`/developers`)

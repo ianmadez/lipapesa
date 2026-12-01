@@ -98,7 +98,7 @@ export interface WakalaFloat {
 
 export interface SettlementSummary {
   id: string;
-  cycleMonth: string; // e.g., "November 2026"
+  cycleMonth: string; // ISO month, e.g. "2026-11"
   tillNumber: string;
   businessName: string;
   grossCollectionsTzs: number;
