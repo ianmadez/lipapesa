@@ -93,13 +93,16 @@ const PinInput: React.FC<{ id: string; value: string; onChange: (v: string) => v
   </div>
 );
 
+/** National number after +255: digits only, leading 0 / 255 dropped, at most 9 digits. */
+const localDigits = (v: string) => v.replace(/\D/g, "").replace(/^255/, "").replace(/^0/, "").slice(0, 9);
+
 const PhoneField: React.FC<{ id: string; value: string; onChange: (v: string) => void; text: string }> = ({ id, value, onChange, text }) => (
   <div>
     <label htmlFor={id} className={label}>{text}</label>
     <div className="flex">
       <span className="h-11 px-2.5 grid place-items-center rounded-l-lg border border-r-0 border-border-subtle bg-bg-canvas font-mono text-[13px] text-text-muted">+255</span>
-      <input id={id} type="tel" inputMode="tel" autoComplete="tel-national" required value={value}
-        onChange={(e) => onChange(e.target.value)} placeholder="754 112 233" className={`${input} rounded-l-none font-mono`} />
+      <input id={id} type="tel" inputMode="numeric" autoComplete="tel-national" required value={value} maxLength={9} pattern="[0-9]{9}"
+        onChange={(e) => onChange(localDigits(e.target.value))} placeholder="754112233" className={`${input} rounded-l-none font-mono`} />
     </div>
   </div>
 );
