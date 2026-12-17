@@ -87,11 +87,11 @@ export const Status: React.FC<{ code: string; label: string }> = ({ code, label 
 export const RailSelect: React.FC<{ value: PaymentRail; onChange: (r: PaymentRail) => void; label: string }> = ({ value, onChange, label }) => (
   <fieldset>
     <legend className={fieldLabel}>{label}</legend>
-    <div className="grid grid-cols-5 gap-1.5">
+    <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
       {BRAND_INFO.supportedRails.map((r) => (
         <label
           key={r.id}
-          className={`h-11 rounded-lg border grid place-items-center cursor-pointer text-[11px] sm:text-[12px] font-medium text-center leading-tight px-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-primary ${
+          className={`h-11 rounded-lg border grid place-items-center cursor-pointer text-[12px] font-medium whitespace-nowrap px-2 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-primary ${
             value === r.id ? "border-brand-primary bg-brand-primary/5 text-brand-navy" : "border-border-subtle text-text-secondary hover:border-text-muted"
           }`}
         >

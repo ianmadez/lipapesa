@@ -166,7 +166,7 @@ export const PayView: React.FC = () => {
   );
 
   const payFrom = (
-    <div className="grid sm:grid-cols-2 gap-3">
+    <div className="space-y-4">
       <RailSelect value={rail} onChange={setRail} label={p.payFrom} />
       {service !== "send" && service !== "withdraw" && <PhoneInput id="payer" label={p.payerPhone} value={payer} onChange={setPayer} />}
     </div>
