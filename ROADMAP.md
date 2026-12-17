@@ -60,6 +60,12 @@ Transform `www.lipapesa.co.tz` from a static brochure site into a high-trust Tan
 - *Cost:* free. No outside provider.
 - *Spec refs:* [`ARCHITECTURE_DECISIONS.md`](./ARCHITECTURE_DECISIONS.md) (ADR-015)
 
+### Phase 3.5: Consumer Services Match the Client App (Complete, ADR-016)
+
+- [x] `/portal/pay` tabs and flows copied from `lipapesa.vercel.app`: Transaction Bundles, Pay Merchant, Send Money, Withdraw Money, Pay Bills, Airtime.
+- [x] Catalogue data in `src/config/consumerServices.ts` (swap for API reads in Phase 4). Fees are 0 until the real tariff is supplied.
+- [ ] Ask LIPATECH: fee tariff, real biller list, merchant directory source, agent locator source, Scan to Pay and Account page flows.
+
 ### Phase 3: Interactive Developer Portal Preview (`/developers`) (Complete)
 
 - [x] Sandbox API key generator, interactive endpoint explorer (`STK Push`, `VISA Checkout`, `Voucher Vend`, `MDR Summary`), `cURL` / `TypeScript` / `Webhook` tabs, and live simulated `200 OK` JSON console

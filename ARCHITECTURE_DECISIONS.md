@@ -187,3 +187,31 @@ Let users sign in with their phone's own lock instead of typing a PIN, with no p
 ### 4. Rejected / parked
 
 - SMS OTP and Smile ID eKYC: paid per use. Parked; see "Parked" in `ROADMAP.md`.
+
+## ADR-016: Consumer Services Mirror the Client App
+
+- **Status:** Accepted
+
+### 1. Purpose
+
+Lay out the consumer services in `/portal/pay` the way the client's live app (`lipapesa.vercel.app`) does, instead of our own invented flows.
+
+### 2. Source
+
+Read on 2026-12-17: `/bundles`, `/merchant`, `/send`, `/withdraw`, `/bills`, `/airtime`. Order, headings, fields, button labels, bundle packages, merchant list, agent locations, bill categories, airtime networks and amount presets are copied from there into `src/config/consumerServices.ts` and `src/i18n/portalCopy.ts` (`app.pay`). Swahili text is our translation; the client app's Swahili was not checked.
+
+### 3. What we added (minimum needed to post a transaction)
+
+The client app pages stop before payment in places. We added only:
+- "Pay from" wallet + payer phone on every service (the payment API needs a source rail).
+- Pay Merchant: an amount field after a merchant is picked.
+- Pay Bills: account/meter number and amount after a category is picked.
+- A receipt panel after submit (existing Phase 2 receipt).
+
+### 4. Data and fees
+
+- Bundles, merchants, agents and billers are static demo lists, as on the client app. Replace with API reads when endpoints exist.
+- Fees: the client app shows `Fee: TZS 0` with no tariff. `serviceFeeTzs()` returns 0 until LIPATECH gives the fee schedule.
+- Payments post through the existing `paymentService` (`rail_collect` for bundles, merchant, bills, airtime; `rail_disburse` for send and withdraw), so Phase 4 live rails need no UI change.
+- Not mirrored yet: `/scan-to-pay` (deep link `?service=qr` opens Pay Merchant), `/account`.
+
