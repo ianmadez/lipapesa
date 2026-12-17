@@ -1,4 +1,4 @@
-﻿# ARCHITECTURE_DECISIONS.md â€” Architectural Decision Log
+# ARCHITECTURE_DECISIONS.md â€” Architectural Decision Log
 
 Record every significant technical, structural, or visual decision here so human engineers and AI agents understand *what* was chosen and *why*.
 
@@ -162,3 +162,28 @@ Replace the localStorage auth mock with real accounts and give each role a worki
 
 - **Pass Criteria:** Sign up as each role; the Merchant gets `TILL-xxxxxx`, the Wakala gets `WK-xxxxx`. Payments show in the ledger. A direct `INSERT` into `transactions` with the publishable key fails with `42501`.
 - **Production cutover:** set `demo_role_switch` to `false` and `rail_mode` to `live` after the rail adapters exist.
+
+## ADR-015: Passkey Sign-In (Device Fingerprint / Face / Screen Lock)
+
+- **Status:** Accepted (code done; dashboard setting pending)
+
+### 1. Purpose
+
+Let users sign in with their phone's own lock instead of typing a PIN, with no paid provider.
+
+### 2. Decision
+
+- Use Supabase Auth's built-in passkeys (`@supabase/supabase-js` 2.120: `auth.signInWithPasskey`, `auth.registerPasskey`, `auth.passkey.list/delete`). No Edge Function needed.
+- Passkeys are an extra way in. Phone + PIN (ADR-014) stays the primary sign-up and fallback.
+- A user adds a passkey after signing in, on `/portal/security`. The login page shows a passkey button when the browser supports WebAuthn.
+- Contract: `IAuthService` gains `passkeysSupported`, `loginWithPasskey`, `registerPasskey`, `listPasskeys`, `removePasskey`. The mock adapter reports passkeys as unavailable.
+
+### 3. Setup
+
+- Local: `supabase/config.jsonc` enables `passkey` and sets `webauthn` for `localhost`.
+- Hosted staging: enable Passkey in the Supabase dashboard with relying party ID `ianmadez.github.io` and origin `https://ianmadez.github.io` (GitHub Pages, path `/lipapesa/` does not matter to WebAuthn).
+- Production: switch to relying party ID `lipapesa.co.tz` with the production origins before real users enrol. Passkeys are bound to the relying party ID, so staging passkeys do not carry over.
+
+### 4. Rejected / parked
+
+- SMS OTP and Smile ID eKYC: paid per use. Parked; see "Parked" in `ROADMAP.md`.

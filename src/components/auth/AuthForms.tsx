@@ -9,7 +9,7 @@ import { AuthError } from "@/services/contracts/auth";
 import { AUTH_CONFIG, toE164 } from "@/config/auth";
 import type { MerchantVertical, UserRole } from "@/types/fintech";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { IconArrow, IconPhone, IconStore, IconTicket, IconShield } from "@/components/ui/icons";
+import { IconArrow, IconPhone, IconStore, IconTicket, IconShield, IconLock } from "@/components/ui/icons";
 import { Logo, LogoMark } from "@/components/ui/Brand";
 
 const input =
@@ -117,6 +117,8 @@ const Submit: React.FC<{ busy: boolean; text: string }> = ({ busy, text }) => (
 /** AuthError code -> translated message. */
 const authMessage = (err: unknown, a: Dictionary["app"]["auth"]): string => {
   if (err instanceof AuthError) {
+    if (err.code === "PASSKEY_CANCELLED") return a.errPasskeyCancelled;
+    if (err.code === "PASSKEY_UNAVAILABLE") return a.errPasskeyUnavailable;
     if (err.code === "INVALID_CREDENTIALS") return a.errInvalid;
     if (err.code === "PHONE_TAKEN") return a.errTaken;
     if (err.code === "WEAK_PIN") return a.errPin;
@@ -143,6 +145,22 @@ export const LoginForm: React.FC = () => {
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const [passkeys, setPasskeys] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- WebAuthn support is only known in the browser
+  useEffect(() => setPasskeys(authService.passkeysSupported()), []);
+
+  const passkeyLogin = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await authService.loginWithPasskey();
+      router.push("/portal");
+    } catch (err) {
+      setError(err instanceof AuthError && err.code === "INVALID_CREDENTIALS" ? e.errPasskeyUnknown : authMessage(err, e));
+      setBusy(false);
+    }
+  };
 
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -171,6 +189,23 @@ export const LoginForm: React.FC = () => {
         {error && <p role="alert" className="text-[13px] text-status-error">{error}</p>}
         <Submit busy={busy} text={a.submitLogin} />
       </form>
+      {passkeys && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-[12px] text-text-muted">
+            <span className="h-px flex-1 bg-border-subtle" />
+            {e.or}
+            <span className="h-px flex-1 bg-border-subtle" />
+          </div>
+          <button
+            type="button"
+            onClick={passkeyLogin}
+            disabled={busy}
+            className="w-full h-12 rounded-lg border border-border-subtle bg-white hover:border-brand-primary disabled:opacity-60 text-brand-navy font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          >
+            <IconLock size={16} /> {e.passkeyLogin}
+          </button>
+        </>
+      )}
     </AuthLayout>
   );
 };

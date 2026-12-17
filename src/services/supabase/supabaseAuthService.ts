@@ -2,7 +2,7 @@
  * Supabase Authentication Adapter. Implements IAuthService (ADR-005, ADR-014).
  * Profile + Till / Agent code are created by the `handle_new_user` database trigger.
  */
-import { AuthError, IAuthService, LoginCredentials, SignupData } from "@/services/contracts/auth";
+import { AuthError, IAuthService, LoginCredentials, PasskeyInfo, SignupData } from "@/services/contracts/auth";
 import { AUTH_CONFIG, phoneToLoginId } from "@/config/auth";
 import { getSupabase, toError } from "@/lib/supabase";
 import type { MerchantVertical, UserRole, UserSession } from "@/types/fintech";
@@ -38,6 +38,47 @@ export class SupabaseAuthService implements IAuthService {
     const session = await this.loadSession(data.user.id);
     if (!session) throw new AuthError("UNKNOWN", "Profile missing");
     return session;
+  }
+
+  public passkeysSupported(): boolean {
+    return typeof window !== "undefined" && typeof window.PublicKeyCredential === "function";
+  }
+
+  /** WebAuthn cancel / timeout comes back as NotAllowedError or an aborted ceremony. */
+  private passkeyError(error: { name?: string; code?: string; message?: string }): AuthError {
+    const text = `${error.name ?? ""} ${error.code ?? ""} ${error.message ?? ""}`;
+    if (/NotAllowed|ABORT|cancel|timed out/i.test(text)) return new AuthError("PASSKEY_CANCELLED", error.message);
+    if (/passkey.*(disabled|not enabled)|feature_disabled|NotSupported/i.test(text)) return new AuthError("PASSKEY_UNAVAILABLE", error.message);
+    if (/credential|not found|unknown/i.test(text)) return new AuthError("INVALID_CREDENTIALS", error.message);
+    return new AuthError("UNKNOWN", error.message);
+  }
+
+  public async loginWithPasskey(): Promise<UserSession> {
+    if (!this.passkeysSupported()) throw new AuthError("PASSKEY_UNAVAILABLE");
+    const { data, error } = await getSupabase().auth.signInWithPasskey();
+    if (error) throw this.passkeyError(error);
+    const { data: cur } = await getSupabase().auth.getUser();
+    if (!cur.user) throw new AuthError("UNKNOWN", data ? "No user after passkey sign-in" : "No session");
+    const session = await this.loadSession(cur.user.id);
+    if (!session) throw new AuthError("UNKNOWN", "Profile missing");
+    return session;
+  }
+
+  public async registerPasskey(): Promise<void> {
+    if (!this.passkeysSupported()) throw new AuthError("PASSKEY_UNAVAILABLE");
+    const { error } = await getSupabase().auth.registerPasskey();
+    if (error) throw this.passkeyError(error);
+  }
+
+  public async listPasskeys(): Promise<PasskeyInfo[]> {
+    const { data, error } = await getSupabase().auth.passkey.list();
+    if (error) throw this.passkeyError(error);
+    return (data ?? []).map((p) => ({ id: p.id, name: p.friendly_name ?? "", createdAt: p.created_at, lastUsedAt: p.last_used_at }));
+  }
+
+  public async removePasskey(id: string): Promise<void> {
+    const { error } = await getSupabase().auth.passkey.delete({ passkeyId: id });
+    if (error) throw toError(error);
   }
 
   public async signup(d: SignupData): Promise<UserSession> {

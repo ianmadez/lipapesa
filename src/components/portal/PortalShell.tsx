@@ -12,7 +12,7 @@ import { authService } from "@/services";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { MerchantVertical, UserRole, UserSession } from "@/types/fintech";
 import { Logo } from "@/components/ui/Brand";
-import { IconArrow, IconClose, IconGlobe, IconGrid, IconReceipt, IconStore, IconTicket } from "@/components/ui/icons";
+import { IconArrow, IconClose, IconGlobe, IconGrid, IconLock, IconReceipt, IconStore, IconTicket } from "@/components/ui/icons";
 
 interface PortalCtx {
   session: UserSession;
@@ -32,6 +32,7 @@ const NAV = [
   { href: "/portal/pay", key: "pay", Icon: IconReceipt, roles: ["CONSUMER", "WAKALA", "MERCHANT"] },
   { href: "/portal/wakala", key: "wakala", Icon: IconTicket, roles: ["WAKALA"] },
   { href: "/portal/merchant", key: "merchant", Icon: IconStore, roles: ["MERCHANT"] },
+  { href: "/portal/security", key: "security", Icon: IconLock, roles: ["CONSUMER", "WAKALA", "MERCHANT"] },
 ] as const;
 
 const DEMO_OPTIONS: { role: UserRole; vertical?: MerchantVertical }[] = [

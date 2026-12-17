@@ -3,7 +3,7 @@
  * Spec: docs/02-PRODUCT-REQUIREMENTS.md, docs/03-SYSTEM-ARCHITECTURE.md
  */
 
-import { IAuthService, LoginCredentials, SignupData } from "@/services/contracts/auth";
+import { AuthError, IAuthService, LoginCredentials, PasskeyInfo, SignupData } from "@/services/contracts/auth";
 import { mockStorage } from "./store";
 import { MerchantVertical, UserRole, UserSession } from "@/types/fintech";
 
@@ -104,6 +104,25 @@ export class MockAuthService implements IAuthService {
     const state = mockStorage.getState();
     return state.session;
   }
+
+  /** Passkeys need a real Supabase project (ADR-015). */
+  public passkeysSupported(): boolean {
+    return false;
+  }
+
+  public async loginWithPasskey(): Promise<UserSession> {
+    throw new AuthError("PASSKEY_UNAVAILABLE");
+  }
+
+  public async registerPasskey(): Promise<void> {
+    throw new AuthError("PASSKEY_UNAVAILABLE");
+  }
+
+  public async listPasskeys(): Promise<PasskeyInfo[]> {
+    return [];
+  }
+
+  public async removePasskey(): Promise<void> {}
 
   public async logout(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 200));

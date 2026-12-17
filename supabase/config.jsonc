@@ -214,17 +214,16 @@
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
 
-    // Configure passkey sign-ins.
-    // "passkey": {
-    //   "enabled": false
-    // },
+    // Passkey sign-in (ADR-015). Local values; production rp_id is lipapesa.co.tz, set in the dashboard.
+    "passkey": {
+      "enabled": true
+    },
 
-    // Configure WebAuthn relying party settings (required when passkey is enabled).
-    // "webauthn": {
-    //   "rp_display_name": "Supabase",
-    //   "rp_id": "localhost",
-    //   "rp_origins": ["http://127.0.0.1:3000"]
-    // },
+    "webauthn": {
+      "rp_display_name": "LipaPesa",
+      "rp_id": "localhost",
+      "rp_origins": ["http://localhost:3000", "http://127.0.0.1:3000"]
+    },
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.

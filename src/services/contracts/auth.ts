@@ -23,7 +23,7 @@ export interface SignupData {
 }
 
 /** Error codes the UI translates. Adapters throw AuthError with one of these. */
-export type AuthErrorCode = "INVALID_CREDENTIALS" | "PHONE_TAKEN" | "WEAK_PIN" | "NOT_CONFIGURED" | "UNKNOWN";
+export type AuthErrorCode = "PASSKEY_CANCELLED" | "PASSKEY_UNAVAILABLE" | "INVALID_CREDENTIALS" | "PHONE_TAKEN" | "WEAK_PIN" | "NOT_CONFIGURED" | "UNKNOWN";
 
 export class AuthError extends Error {
   constructor(public readonly code: AuthErrorCode, message?: string) {
@@ -32,8 +32,24 @@ export class AuthError extends Error {
   }
 }
 
+/** A device passkey (fingerprint / face / screen lock) registered to the account. ADR-015. */
+export interface PasskeyInfo {
+  id: string;
+  name: string;
+  createdAt: string;
+  lastUsedAt?: string;
+}
+
 export interface IAuthService {
   login(credentials: LoginCredentials): Promise<UserSession>;
+  /** True when this browser can use passkeys. */
+  passkeysSupported(): boolean;
+  /** Sign in with a passkey already registered on this device. */
+  loginWithPasskey(): Promise<UserSession>;
+  /** Register this device's passkey for the signed-in user. */
+  registerPasskey(): Promise<void>;
+  listPasskeys(): Promise<PasskeyInfo[]>;
+  removePasskey(id: string): Promise<void>;
   signup(data: SignupData): Promise<UserSession>;
   getCurrentSession(): Promise<UserSession | null>;
   logout(): Promise<void>;

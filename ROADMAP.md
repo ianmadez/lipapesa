@@ -1,4 +1,4 @@
-﻿# ROADMAP.md â€” LipaPesa Modernization Mission & Execution Plan
+# ROADMAP.md â€” LipaPesa Modernization Mission & Execution Plan
 
 ## Mission Statement
 
@@ -51,12 +51,32 @@ Transform `www.lipapesa.co.tz` from a static brochure site into a high-trust Tan
 - [x] `/portal/merchant`: E-Commerce & Edu-Pay (School) Till/Billable Number collections + **5%-6% MDR monthly calendar settlement**
 - *Spec refs:* [`docs/02-PRODUCT-REQUIREMENTS.md`](./docs/02-PRODUCT-REQUIREMENTS.md)
 
+### Phase 2.5: Device Sign-In with Passkeys (In progress, ADR-015)
+
+- [x] Login: "Sign in with fingerprint or face" button (Supabase passkeys, WebAuthn). Phone + 6-digit PIN still works.
+- [x] `/portal/security`: add this device, list and remove passkeys (EN + SW).
+- [ ] **Staging (now):** in the Supabase dashboard for project `rzkkterhhjgydwrgivbl`, turn on Authentication > Sign In / Providers > Passkey and set the WebAuthn relying party: `rp_id` = `ianmadez.github.io`, origin = `https://ianmadez.github.io` (GitHub Pages staging at `/lipapesa/`, deployed from `main` by `.github/workflows/pages.yml`).
+- [ ] **Production cutover:** change `rp_id` to `lipapesa.co.tz` and origins to `https://lipapesa.co.tz`, `https://www.lipapesa.co.tz`. Passkeys are bound to the domain, so staging passkeys stop working and testers re-add them. Do this before real users enrol.
+- *Cost:* free. No outside provider.
+- *Spec refs:* [`ARCHITECTURE_DECISIONS.md`](./ARCHITECTURE_DECISIONS.md) (ADR-015)
+
 ### Phase 3: Interactive Developer Portal Preview (`/developers`)
 
 - [ ] Sandbox API key generator, interactive endpoint explorer (`STK Push`, `VISA Checkout`, `Voucher Vend`, `MDR Summary`), `cURL` / `TypeScript` / `Webhook` tabs, and live simulated `200 OK` JSON console
 - *Spec refs:* [`docs/04-DEVELOPER-PORTAL-SPEC.md`](./docs/04-DEVELOPER-PORTAL-SPEC.md)
 
-### Phase 4: Live Rail Adapter Swap & Production Merge
+### Phase 4: Live Rail Adapter Swap & Production Merge (Parked: waiting on Vodacom M-Pesa and VISA API credentials)
 
 - [ ] Replace `src/services/mock/*` bindings with `src/services/live/*` (Vodacom M-Pesa OpenAPI, cross-network wallet interoperability, VISA API, webhook HMAC verification)
 - [ ] Swap final Haji/Moses/Juliana-approved English & Swahili copy
+
+## Parked (needs paid services or outside credentials)
+
+These are designed for but not built. Each needs an account and money, so they wait for a client decision. Secrets go in Supabase Edge Functions, never in the static site.
+
+| Item | Why parked | Suggested provider | Notes |
+|---|---|---|---|
+| SMS one-time codes for phone login / PIN reset | Every SMS provider charges per message. None is free. | Africa's Talking (Tanzania coverage, cheapest), or Twilio / MessageBird / Vonage (built into Supabase) | Use a Supabase "Send SMS" auth hook to Africa's Talking. Then login moves from the phone-as-email workaround to `signInWithOtp({ phone })`. |
+| eKYC (NIDA ID + selfie match) | Paid per check. Sandbox is free but real users cost money. | Smile ID | Web SDK in the browser; an Edge Function holds the API key and writes the verified status to `profiles`. Sign-up eKYC is simulated until then. |
+| Email codes for PIN recovery | Free on Supabase but capped at a few emails per hour without your own mail service | Supabase built-in, or Resend free tier (about 3,000/month) | Needs the client to decide whether accounts should have an email address at all. |
+| Live payment rails (Phase 4) | Waiting on Vodacom M-Pesa OpenAPI and VISA credentials | Vodacom, VISA | See Phase 4. |
