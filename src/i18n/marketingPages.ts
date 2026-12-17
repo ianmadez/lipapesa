@@ -1,3 +1,4 @@
+import { developersEn, developersSw } from "./developersCopy";
 /**
  * LipaPesa corporate & product page copy (EN / SW).
  * Merged into `dictionaries.ts` under the `pages` key. See ADR-013.
@@ -5,6 +6,7 @@
  */
 
 export const marketingPagesEn = {
+  developers: developersEn,
   shared: {
     ctaSignup: "Open an account",
     ctaDevelopers: "Read the API",
@@ -262,6 +264,7 @@ export const marketingPagesEn = {
 };
 
 export const marketingPagesSw: typeof marketingPagesEn = {
+  developers: developersSw,
   shared: {
     ctaSignup: "Fungua akaunti",
     ctaDevelopers: "Soma API",

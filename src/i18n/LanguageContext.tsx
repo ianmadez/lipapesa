@@ -20,6 +20,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- saved language is only readable after hydration
     setMounted(true);
     try {
       const savedLang = localStorage.getItem(STORAGE_KEY) as Language | null;

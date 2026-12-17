@@ -60,9 +60,11 @@ Transform `www.lipapesa.co.tz` from a static brochure site into a high-trust Tan
 - *Cost:* free. No outside provider.
 - *Spec refs:* [`ARCHITECTURE_DECISIONS.md`](./ARCHITECTURE_DECISIONS.md) (ADR-015)
 
-### Phase 3: Interactive Developer Portal Preview (`/developers`)
+### Phase 3: Interactive Developer Portal Preview (`/developers`) (Complete)
 
-- [ ] Sandbox API key generator, interactive endpoint explorer (`STK Push`, `VISA Checkout`, `Voucher Vend`, `MDR Summary`), `cURL` / `TypeScript` / `Webhook` tabs, and live simulated `200 OK` JSON console
+- [x] Sandbox API key generator, interactive endpoint explorer (`STK Push`, `VISA Checkout`, `Voucher Vend`, `MDR Summary`), `cURL` / `TypeScript` / `Webhook` tabs, and live simulated `200 OK` JSON console
+- [x] Webhook inspector (`payment.succeeded`, `settlement.monthly_closed`) with `X-LipaPesa-Signature` HMAC verify snippet. Copy in `src/i18n/developersCopy.ts` (EN + SW).
+- Everything is simulated in the browser. No sandbox server exists yet; `sandbox.api.lipapesa.co.tz` and the `@lipapesa/node` SDK shown in snippets are the planned names, built in Phase 4.
 - *Spec refs:* [`docs/04-DEVELOPER-PORTAL-SPEC.md`](./docs/04-DEVELOPER-PORTAL-SPEC.md)
 
 ### Phase 4: Live Rail Adapter Swap & Production Merge (Parked: waiting on Vodacom M-Pesa and VISA API credentials)

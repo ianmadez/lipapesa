@@ -1,6 +1,12 @@
-export const metadata = { title: "Developers" };
-import { Placeholder } from "@/components/marketing/Placeholder";
+import type { Metadata } from "next";
+import DevelopersPage from "@/components/marketing/pages/DevelopersPage";
 
-export default function DevelopersPlaceholder() {
-  return <Placeholder code="/developers" phase="Phase 4" />;
+export const metadata: Metadata = {
+  title: "Developers",
+  description: "LipaPesa API sandbox: STK Push, VISA checkout, voucher vending and MDR settlement, with signed webhooks.",
+  alternates: { canonical: "./" },
+};
+
+export default function Page() {
+  return <DevelopersPage />;
 }
